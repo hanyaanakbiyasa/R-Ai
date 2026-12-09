@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>R Ai</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/lib/highlight.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/styles/github.min.css">
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#fff;--bg-side:#f9f9f9;--bg-hover:#ececec;--bg-user:#f3f3f3;--bg-composer:#f4f4f4;
+  --ink:#0a0a0a;--muted:#6e6e6e;--muted-2:#a3a3a3;--line:#e8e8e8;--line-2:#dcdcdc;
+  --accent:#0a0a0a;--success:#10a37f;--danger:#dc2626;
+}
+html,body{height:100%;overflow:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation;overscroll-behavior:none}
+body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+button,input,textarea{font-family:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none}
+
+/* ============ AUTH ============ */
+.auth-screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 50% 0%,#fafafa 0%,#fff 60%);z-index:1000}
+.auth-card{width:100%;max-width:400px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:36px 28px 28px;box-shadow:0 20px 60px rgba(0,0,0,.08);text-align:center}
+.auth-logo{width:56px;height:56px;border-radius:14px;margin:0 auto 16px;overflow:hidden;border:1px solid var(--line);background:var(--bg-side)}
+.auth-logo img{width:100%;height:100%;object-fit:cover;display:block}
+.auth-card h1{font-size:22px;font-weight:700;letter-spacing:-.4px;margin-bottom:6px}
+.auth-sub{font-size:13.5px;color:var(--muted);margin-bottom:24px}
+.auth-tabs{display:flex;gap:4px;background:var(--bg-side);padding:4px;border-radius:10px;margin-bottom:20px}
+.auth-tab{flex:1;padding:8px;border-radius:7px;font-size:13.5px;font-weight:600;color:var(--muted);transition:all .15s}
+.auth-tab.active{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.auth-form{text-align:left}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:12.5px;font-weight:600;color:var(--ink);margin-bottom:6px}
+.form-group input{width:100%;padding:11px 14px;border:1px solid var(--line-2);border-radius:10px;font-size:14px;outline:none;transition:all .15s;background:#fff}
+.form-group input:focus{border-color:var(--ink);box-shadow:0 0 0 3px rgba(10,10,10,.06)}
+.auth-error{min-height:18px;font-size:12.5px;color:var(--danger);margin-bottom:10px;font-weight:500}
+.auth-submit{width:100%;padding:12px;background:var(--ink);color:#fff;border-radius:10px;font-size:14px;font-weight:600;transition:all .15s}
+.auth-submit:hover{background:#000;transform:translateY(-1px);box-shadow:0 6px 16px rgba(10,10,10,.2)}
+.auth-submit:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+/* ============ APP ============ */
+.app{height:100vh;height:100dvh;display:flex;overflow:hidden;position:relative}
+.sidebar{width:260px;flex-shrink:0;background:var(--bg-side);border-right:1px solid var(--line);display:flex;flex-direction:column;transition:margin-left .25s cubic-bezier(.4,0,.2,1);z-index:50}
+.sidebar.hidden{margin-left:-260px}
+.sidebar-header{display:flex;align-items:center;justify-content:space-between;padding:12px 10px 8px}
+.sidebar-brand{display:flex;align-items:center;gap:8px;padding:4px 8px;font-size:14px;font-weight:700;letter-spacing:-.2px}
+.sidebar-brand img{width:22px;height:22px;border-radius:6px;object-fit:cover}
+.sidebar-close{width:30px;height:30px;border-radius:6px;color:var(--muted);display:grid;place-items:center;transition:all .12s}
+.sidebar-close:hover{background:var(--bg-hover);color:var(--ink)}
+.sidebar-close svg{width:16px;height:16px}
+.new-chat-btn{margin:4px 10px 10px;padding:10px 12px;border:1px solid var(--line-2);border-radius:10px;background:#fff;font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:9px;transition:all .15s;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.new-chat-btn:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+.new-chat-btn svg{width:15px;height:15px}
+.sidebar-history{flex:1;overflow-y:auto;padding:4px 8px 8px;scrollbar-width:thin}
+.sidebar-history::-webkit-scrollbar{width:6px}
+.sidebar-history::-webkit-scrollbar-thumb{background:#d8d8d8;border-radius:99px}
+.history-label{font-size:10.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;padding:10px 10px 6px}
+.history-item{display:block;width:100%;padding:8px 10px;border-radius:8px;text-align:left;font-size:13.5px;font-weight:500;color:var(--ink);margin-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .12s}
+.history-item:hover{background:var(--bg-hover)}
+.history-item.active{background:#e2e2e2}
+.sidebar-footer{border-top:1px solid var(--line);margin:6px 8px 8px;padding:10px;display:flex;align-items:center;gap:10px;border-radius:8px;transition:background .12s}
+.sidebar-footer:hover{background:var(--bg-hover)}
+.footer-avatar{width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:11px;font-weight:700;flex-shrink:0}
+.footer-name{flex:1;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.footer-logout{width:26px;height:26px;border-radius:6px;color:var(--muted);display:grid;place-items:center;transition:all .12s}
+.footer-logout:hover{background:#fee;color:var(--danger)}
+.footer-logout svg{width:14px;height:14px}
+.backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:45;opacity:0;transition:opacity .25s}
+.backdrop.open{display:block;opacity:1}
+
+.main{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--bg);position:relative}
+.topbar{display:flex;align-items:center;gap:2px;padding:8px 10px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.9);backdrop-filter:saturate(180%) blur(12px);-webkit-backdrop-filter:saturate(180%) blur(12px);min-height:54px;z-index:20;flex-shrink:0}
+.icon-btn{width:36px;height:36px;border-radius:8px;color:var(--ink);display:grid;place-items:center;transition:background .12s;flex-shrink:0}
+.icon-btn:hover{background:var(--bg-hover)}
+.icon-btn:active{transform:scale(.95)}
+.icon-btn svg{width:18px;height:18px;stroke-width:2}
+.topbar-title{display:flex;align-items:center;gap:4px;padding:6px 10px;border-radius:8px;font-size:14.5px;font-weight:600;letter-spacing:-.2px;margin-left:2px;transition:background .12s}
+.topbar-title svg{width:14px;height:14px;color:var(--muted);stroke-width:2.2}
+.topbar-spacer{flex:1}
+
+.stage{flex:1;overflow-y:auto;overflow-x:hidden;scroll-behavior:smooth}
+.stage::-webkit-scrollbar{width:10px}
+.stage::-webkit-scrollbar-track{background:transparent}
+.stage::-webkit-scrollbar-thumb{background:#d8d8d8;border-radius:99px;border:3px solid #fff}
+.stage::-webkit-scrollbar-thumb:hover{background:#b0b0b0}
+.chat{max-width:768px;margin:0 auto;padding:24px 20px 32px;display:flex;flex-direction:column;gap:20px}
+
+/* ============ MESSAGES ============ */
+.msg{display:flex;gap:12px;animation:rise .32s cubic-bezier(.2,.8,.3,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.msg.bot{justify-content:flex-start}
+.msg.user{justify-content:flex-end}
+.msg-avatar{width:30px;height:30px;border-radius:50%;overflow:hidden;flex-shrink:0;margin-top:2px;background:var(--bg-side);border:1px solid var(--line)}
+.msg-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.msg-content{font-size:15px;line-height:1.7;letter-spacing:-.1px;word-wrap:break-word;max-width:100%}
+.msg.bot .msg-content{color:var(--ink);padding-top:4px;flex:1;min-width:0}
+.msg.user .msg-content{background:var(--bg-user);color:var(--ink);padding:10px 16px;border-radius:20px;max-width:min(85%,600px);white-space:pre-wrap}
+.msg-content > *:not(:first-child){margin-top:10px}
+.msg-content p{margin:0}
+.msg-content h1,.msg-content h2,.msg-content h3{margin:16px 0 8px;font-weight:700;letter-spacing:-.3px;line-height:1.3}
+.msg-content h1{font-size:20px}
+.msg-content h2{font-size:18px}
+.msg-content h3{font-size:16px}
+.msg-content ul,.msg-content ol{padding-left:22px}
+.msg-content li{margin:4px 0}
+.msg-content a{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+.msg-content strong{font-weight:700}
+.msg-content blockquote{border-left:3px solid var(--line-2);padding-left:12px;color:var(--muted);margin:10px 0}
+.msg-content table{border-collapse:collapse;margin:10px 0;width:100%}
+.msg-content th,.msg-content td{border:1px solid var(--line-2);padding:6px 10px;text-align:left;font-size:13.5px}
+.msg-content th{background:var(--bg-side);font-weight:600}
+.msg-content hr{border:none;border-top:1px solid var(--line);margin:14px 0}
+.msg-content .inline-code{background:var(--bg-side);border:1px solid var(--line);padding:1px 6px;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:.88em}
+
+/* ============ CODE BLOCK ============ */
+.code-block{margin:12px 0;border:1px solid var(--line-2);border-radius:10px;overflow:hidden;background:#fafafa}
+.code-header{display:flex;align-items:center;justify-content:space-between;padding:7px 12px;background:var(--bg-side);border-bottom:1px solid var(--line);gap:8px}
+.code-lang{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.code-actions{display:flex;gap:2px}
+.code-btn{width:26px;height:26px;border-radius:5px;color:var(--muted);display:grid;place-items:center;transition:all .12s}
+.code-btn:hover{background:var(--bg-hover);color:var(--ink)}
+.code-btn svg{width:14px;height:14px}
+.code-block pre{margin:0;padding:14px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.6;background:#fafafa}
+.code-block pre code{background:none!important;padding:0!important;font-family:inherit}
+.video-container{margin:12px 0;border:1px solid var(--line-2);border-radius:12px;overflow:hidden;background:var(--bg-side)}
+.video-progress{padding:24px;text-align:center;font-size:13px;font-weight:600;color:var(--muted)}
+.generated-image{max-width:100%;border-radius:12px;border:1px solid var(--line-2);cursor:pointer;display:block;margin:10px 0;transition:transform .15s}
+.generated-image:hover{transform:scale(1.005)}
+.video-actions{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);background:#fff}
+.btn-sm{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid var(--line-2);border-radius:8px;background:#fff;font-size:12.5px;font-weight:600;transition:all .15s;color:var(--ink);text-decoration:none}
+.btn-sm:hover{background:var(--bg-side)}
+.btn-sm svg{width:14px;height:14px}
+
+/* ============ TYPING ============ */
+.typing-dots{display:flex;gap:5px;align-items:center;padding-top:12px;height:30px}
+.typing-dots span{width:7px;height:7px;border-radius:50%;background:var(--ink);opacity:.25;animation:bounce 1.2s infinite}
+.typing-dots span:nth-child(2){animation-delay:.16s}
+.typing-dots span:nth-child(3){animation-delay:.32s}
+@keyframes bounce{0%,60%,100%{transform:translateY(0);opacity:.25}30%{transform:translateY(-4px);opacity:1}}
+
+/* ============ EMPTY ============ */
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:calc(100dvh - 260px);padding:20px 0 40px;text-align:center}
+.empty-logo{width:56px;height:56px;border-radius:14px;object-fit:cover;margin-bottom:22px;border:1px solid var(--line);background:var(--bg-side)}
+.empty h2{font-size:24px;font-weight:500;letter-spacing:-.5px;margin-bottom:28px;line-height:1.3}
+.suggestions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;width:100%;max-width:560px}
+.suggestion{display:flex;align-items:flex-start;gap:12px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#fff;text-align:left;transition:all .15s}
+.suggestion:hover{background:var(--bg-side);border-color:var(--line-2);transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,.05)}
+.suggestion-icon{width:32px;height:32px;border-radius:8px;background:var(--bg-side);display:grid;place-items:center;flex-shrink:0;border:1px solid var(--line)}
+.suggestion-icon svg{width:15px;height:15px;color:var(--ink);stroke-width:2}
+.suggestion-text{display:flex;flex-direction:column;gap:2px;min-width:0}
+.suggestion-text strong{font-size:13.5px;font-weight:600;letter-spacing:-.1px}
+.suggestion-text span{font-size:12.5px;color:var(--muted);line-height:1.4}
+
+/* ============ COMPOSER ============ */
+.composer-area{padding:8px 20px calc(10px + env(safe-area-inset-bottom));background:var(--bg);flex-shrink:0;position:relative}
+.composer-area::before{content:'';position:absolute;left:0;right:0;top:-40px;height:40px;background:linear-gradient(to top,var(--bg),transparent);pointer-events:none}
+.composer-inner{max-width:768px;margin:0 auto}
+.composer-modes{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.mode-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border:1px solid var(--line-2);border-radius:99px;background:#fff;font-size:12px;font-weight:600;color:var(--muted);transition:all .15s}
+.mode-btn svg{width:13px;height:13px;stroke-width:2.2}
+.mode-btn:hover{background:var(--bg-side);color:var(--ink)}
+.mode-btn.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+.attachments{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.attachment{position:relative;width:64px;height:64px;border-radius:10px;overflow:hidden;border:1px solid var(--line-2);background:var(--bg-side)}
+.attachment img{width:100%;height:100%;object-fit:cover}
+.attachment .remove{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:12px}
+.attachment .remove svg{width:11px;height:11px;stroke-width:3}
+.composer-box{display:flex;align-items:flex-end;gap:4px;background:var(--bg-composer);border:1px solid var(--line-2);border-radius:26px;padding:6px;transition:all .15s}
+.composer-box:focus-within{background:#fff;border-color:#c4c4c4;box-shadow:0 2px 16px rgba(0,0,0,.06)}
+.composer-box textarea{flex:1;border:none;background:transparent;font-size:15px;line-height:1.5;padding:10px 8px;resize:none;outline:none;max-height:200px;min-height:24px;letter-spacing:-.1px}
+@media (max-width:768px){.composer-box textarea{font-size:16px}}
+.composer-btn{width:38px;height:38px;border-radius:50%;color:var(--ink);display:grid;place-items:center;transition:background .12s;flex-shrink:0}
+.composer-btn:hover{background:#e0e0e0}
+.composer-btn svg{width:18px;height:18px;stroke-width:2}
+.composer-send{width:38px;height:38px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;transition:all .15s;flex-shrink:0}
+.composer-send:hover:not(:disabled){background:#000;transform:scale(1.04)}
+.composer-send:disabled{background:#d4d4d4;cursor:not-allowed}
+.composer-send svg{width:18px;height:18px;stroke-width:2.4}
+.composer-note{text-align:center;font-size:11px;color:var(--muted);padding:8px 0 0;letter-spacing:-.05px}
+
+/* ============ MODALS ============ */
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;align-items:center;justify-content:center;padding:20px}
+.modal.open{display:flex}
+.modal-content{background:#fff;border-radius:14px;max-width:90vw;max-height:90vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.2)}
+.modal-content.full{width:90vw;height:85vh}
+.modal-content.image{max-width:min(90vw,1024px);max-height:90vh}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--line);font-size:13px;font-weight:600}
+.modal-actions{display:flex;gap:4px}
+.modal-actions button{width:30px;height:30px;border-radius:6px;color:var(--muted);display:grid;place-items:center;transition:all .12s}
+.modal-actions button:hover{background:var(--bg-hover);color:var(--ink)}
+.modal-actions svg{width:15px;height:15px}
+#codePreviewFrame{flex:1;border:none;width:100%;background:#fff}
+#imageModalContent{max-width:100%;max-height:calc(90vh - 50px);display:block}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width:768px){
+  .sidebar{position:fixed;top:0;left:0;bottom:0;margin-left:0!important;transform:translateX(-100%);transition:transform .25s cubic-bezier(.4,0,.2,1);box-shadow:8px 0 32px rgba(0,0,0,.12)}
+  .sidebar.open{transform:translateX(0)}
+  .chat{padding:16px 14px 24px;gap:18px}
+  .composer-area{padding-left:14px;padding-right:14px}
+  .msg.user .msg-content{max-width:82%}
+  .empty h2{font-size:20px}
+  .empty{min-height:calc(100dvh - 240px)}
+  .suggestions{grid-template-columns:1fr}
+}
+@media (max-width:420px){
+  .chat{padding:14px 12px 20px}
+  .composer-area{padding-left:12px;padding-right:12px}
+  .empty-logo{width:48px;height:48px}
+  .empty h2{font-size:18px;margin-bottom:20px}
+  .msg-content{font-size:14.5px}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ AUTH SCREEN ============ -->
+<div id="authScreen" class="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <img src="/rai.png" alt="R Ai" onerror="this.parentElement.innerHTML='<div style=\'display:grid;place-items:center;height:100%;font-weight:800;font-size:20px\'>R</div>'">
+    </div>
+    <h1>Selamat datang di R Ai</h1>
+    <p class="auth-sub">Masuk atau daftar untuk mulai</p>
+
+    <div class="auth-tabs">
+      <button type="button" class="auth-tab active" data-tab="login">Masuk</button>
+      <button type="button" class="auth-tab" data-tab="register">Daftar</button>
+    </div>
+
+    <form id="authForm" class="auth-form">
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="authUsername" required minlength="3" maxlength="20" autocomplete="username" placeholder="username">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="authPassword" required minlength="6" autocomplete="current-password" placeholder="••••••••">
+      </div>
+      <div id="authError" class="auth-error"></div>
+      <button type="submit" class="auth-submit" id="authSubmit">
+        <span>Masuk</span>
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- ============ MAIN APP ============ -->
+<div id="app" class="app" style="display:none">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-brand">
+        <img src="/rai.png" alt="R Ai" onerror="this.style.display='none'">
+        <span>R Ai</span>
+      </div>
+      <button class="sidebar-close" id="sidebarClose"><i data-lucide="x"></i></button>
+    </div>
+    <button class="new-chat-btn" id="newChatBtn">
+      <i data-lucide="square-pen"></i>
+      <span>Chat baru</span>
+    </button>
+    <div class="sidebar-history" id="historyList"></div>
+    <div class="sidebar-footer">
+      <div class="footer-avatar" id="footerAvatar">U</div>
+      <div class="footer-name" id="footerName">Kamu</div>
+      <button class="footer-logout" id="logoutBtn" title="Keluar"><i data-lucide="log-out"></i></button>
+    </div>
+  </aside>
+  <div class="backdrop" id="backdrop"></div>
+
+  <!-- Main -->
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn" id="menuBtn" title="Buka sidebar"><i data-lucide="menu"></i></button>
+      <div class="topbar-title"><span>R Ai</span><i data-lucide="chevron-down"></i></div>
+      <div class="topbar-spacer"></div>
+      <button class="icon-btn" id="downloadZipBtn" title="Download ZIP"><i data-lucide="package"></i></button>
+      <button class="icon-btn" id="newChatTopBtn" title="Chat baru"><i data-lucide="square-pen"></i></button>
+    </header>
+
+    <div class="stage" id="stage">
+      <div class="chat" id="chat" aria-live="polite"></div>
+    </div>
+
+    <div class="composer-area">
+      <div class="composer-inner">
+        <div class="composer-modes" id="modeBar">
+          <button type="button" class="mode-btn" data-mode="think"><i data-lucide="brain"></i> Think</button>
+          <button type="button" class="mode-btn" data-mode="search"><i data-lucide="globe"></i> Search</button>
+          <button type="button" class="mode-btn" data-mode="image"><i data-lucide="image"></i> Image</button>
+          <button type="button" class="mode-btn" data-mode="video"><i data-lucide="video"></i> Video</button>
+        </div>
+        <div class="attachments" id="attachments"></div>
+        <form class="composer-box" id="composerForm" autocomplete="off">
+          <input type="file" id="fileInput" accept="image/*,video/*" multiple hidden>
+          <button type="button" class="composer-btn" id="attachBtn" title="Lampirkan file"><i data-lucide="paperclip"></i></button>
+          <textarea id="input" rows="1" placeholder="Tanya R Ai apa saja..." maxlength="4000"></textarea>
+          <button class="composer-send" id="sendBtn" type="submit" disabled><i data-lucide="arrow-up"></i></button>
+        </form>
+        <div class="composer-note">R Ai bisa membuat kesalahan. Periksa kembali informasi penting.</div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ============ MODALS ============ -->
+<div id="codePreviewModal" class="modal">
+  <div class="modal-content full">
+    <div class="modal-header">
+      <span>Preview</span>
+      <div class="modal-actions">
+        <button id="previewDownloadBtn" title="Download"><i data-lucide="download"></i></button>
+        <button id="previewCloseBtn" title="Tutup"><i data-lucide="x"></i></button>
+      </div>
+    </div>
+    <iframe id="codePreviewFrame" sandbox="allow-scripts allow-same-origin allow-forms allow-modals"></iframe>
+  </div>
+</div>
+
+<div id="imageModal" class="modal">
+  <div class="modal-content image">
+    <div class="modal-header">
+      <span>Gambar</span>
+      <div class="modal-actions">
+        <button id="imageCloseBtn" title="Tutup"><i data-lucide="x"></i></button>
+      </div>
+    </div>
+    <img id="imageModalContent" alt="">
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============================================================
+     STATE
+     ============================================================ */
+  const state = {
+    token: localStorage.getItem('r_ai_token'),
+    user: JSON.parse(localStorage.getItem('r_ai_user') || 'null'),
+    conversations: [],
+    currentId: null,
+    busy: false,
+    modes: new Set(),
+    attachments: [],
+    codeStore: {},
+    authTab: 'login',
+  };
+
+  const $ = id => document.getElementById(id);
+
+  /* ============================================================
+     DOM REFS
+     ============================================================ */
+  const authScreen = $('authScreen');
+  const appEl = $('app');
+  const authForm = $('authForm');
+  const authUsername = $('authUsername');
+  const authPassword = $('authPassword');
+  const authError = $('authError');
+  const authSubmit = $('authSubmit');
+
+  const sidebar = $('sidebar');
+  const backdrop = $('backdrop');
+  const historyList = $('historyList');
+  const footerAvatar = $('footerAvatar');
+  const footerName = $('footerName');
+  const stage = $('stage');
+  const chat = $('chat');
+  const input = $('input');
+  const sendBtn = $('sendBtn');
+  const composerForm = $('composerForm');
+  const modeBar = $('modeBar');
+  const attachmentsEl = $('attachments');
+  const fileInput = $('fileInput');
+
+  const codePreviewModal = $('codePreviewModal');
+  const codePreviewFrame = $('codePreviewFrame');
+  const imageModal = $('imageModal');
+  const imageModalContent = $('imageModalContent');
+
+  /* ============================================================
+     AUTH
+     ============================================================ */
+  function setAuthTab(tab){
+    state.authTab = tab;
+    document.querySelectorAll('.auth-tab').forEach(t =>
+      t.classList.toggle('active', t.dataset.tab === tab)
+    );
+    authSubmit.querySelector('span').textContent = tab === 'login' ? 'Masuk' : 'Daftar';
+    authError.textContent = '';
+  }
+
+  document.querySelectorAll('.auth-tab').forEach(t => {
+    t.addEventListener('click', () => setAuthTab(t.dataset.tab));
+  });
+
+  authForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    authError.textContent = '';
+    authSubmit.disabled = true;
+
+    const username = authUsername.value.trim();
+    const password = authPassword.value;
+
+    try {
+      const path = state.authTab === 'login' ? '/api/auth/login' : '/api/auth/register';
+      const res = await fetch(path, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+      });
+
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        authError.textContent = data.error || 'Terjadi kesalahan';
+        authSubmit.disabled = false;
+        return;
+      }
+
+      state.token = data.token;
+      state.user = data.user;
+      localStorage.setItem('r_ai_token', data.token);
+      localStorage.setItem('r_ai_user', JSON.stringify(data.user));
+      showApp();
+    } catch (err) {
+      authError.textContent = 'Tidak bisa terhubung ke server';
+      authSubmit.disabled = false;
+    }
+  });
+
+  function logout(){
+    state.token = null;
+    state.user = null;
+    state.conversations = [];
+    state.currentId = null;
+    localStorage.removeItem('r_ai_token');
+    localStorage.removeItem('r_ai_user');
+    appEl.style.display = 'none';
+    authScreen.style.display = 'flex';
+    authUsername.value = '';
+    authPassword.value = '';
+    authSubmit.disabled = false;
+    setAuthTab('login');
+  }
+
+  function showApp(){
+    authScreen.style.display = 'none';
+    appEl.style.display = 'flex';
+    footerAvatar.textContent = (state.user?.username || 'U').charAt(0).toUpperCase();
+    footerName.textContent = state.user?.username || 'Kamu';
+    if (state.conversations.length === 0) createConversation();
+    else renderHistory() || renderChat();
+    if (window.lucide) lucide.createIcons();
+    input.focus();
+  }
+
+  /* ============================================================
+     API HELPER
+     ============================================================ */
+  async function api(path, options = {}){
+    const headers = { ...(options.headers || {}) };
+    if (state.token) headers['Authorization'] = 'Bearer ' + state.token;
+    if (options.body && !(options.body instanceof FormData)) {
+      headers['Content-Type'] = 'application/json';
+    }
+
+    const res = await fetch(path, { ...options, headers });
+
+    if (res.status === 401){
+      logout();
+      throw new Error('Unauthorized');
+    }
+    return res;
+  }
+
+  /* ============================================================
+     CONVERSATIONS
+     ============================================================ */
+  function uid(){ return Date.now() + Math.floor(Math.random() * 1000); }
+
+  function getCurrent(){
+    return state.conversations.find(c => c.id === state.currentId);
+  }
+
+  function createConversation(){
+    const convo = { id: uid(), title: 'Chat baru', messages: [] };
+    state.conversations.unshift(convo);
+    state.currentId = convo.id;
+    renderHistory();
+    renderChat();
+    return convo;
+  }
+
+  function newChat(){
+    if (state.busy) return;
+    createConversation();
+    closeSidebarOnMobile();
+    input.value = '';
+    input.style.height = 'auto';
+    state.attachments = [];
+    renderAttachments();
+    updateSendState();
+    input.focus();
+  }
+
+  function renderHistory(){
+    historyList.innerHTML = '';
+    if (state.conversations.length === 0) return;
+    const label = document.createElement('div');
+    label.className = 'history-label';
+    label.textContent = 'Riwayat';
+    historyList.appendChild(label);
+
+    state.conversations.forEach(c => {
+      const btn = document.createElement('button');
+      btn.className = 'history-item' + (c.id === state.currentId ? ' active' : '');
+      btn.textContent = c.title;
+      btn.title = c.title;
+      btn.addEventListener('click', () => {
+        if (state.busy) return;
+        state.currentId = c.id;
+        renderHistory();
+        renderChat();
+        closeSidebarOnMobile();
+      });
+      historyList.appendChild(btn);
+    });
+  }
+
+  /* ============================================================
+     MARKDOWN RENDER
+     ============================================================ */
+  marked.setOptions({
+    breaks: true,
+    gfm: true,
+    highlight: function(code, lang){
+      if (window.hljs && lang && hljs.getLanguage(lang)) {
+        try { return hljs.highlight(code, { language: lang }).value; } catch(e){}
+      }
+      return code;
+    }
+  });
+
+  function renderMarkdown(text){
+    try { return marked.parse(text); }
+    catch(e){ return escapeHtml(text).replace(/\n/g, '<br>'); }
+  }
+
+  function escapeHtml(s){
+    return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  function enhanceCodeBlocks(container){
+    container.querySelectorAll('pre > code').forEach(code => {
+      const pre = code.parentElement;
+      if (pre.parentElement.classList.contains('code-block')) return;
+
+      const langClass = Array.from(code.classList).find(c => c.startsWith('language-'));
+      const lang = langClass ? langClass.replace('language-', '') : 'text';
+      const id = 'code-' + Math.random().toString(36).slice(2, 10);
+      state.codeStore[id] = code.textContent;
+
+      const wrapper = document.createElement('div');
+      wrapper.className = 'code-block';
+      wrapper.innerHTML = `
+        <div class="code-header">
+          <span class="code-lang">${escapeHtml(lang)}</span>
+          <div class="code-actions">
+            <button class="code-btn" data-copy="${id}" title="Salin"><i data-lucide="copy"></i></button>
+            <button class="code-btn" data-download="${id}" data-lang="${escapeHtml(lang)}" title="Download"><i data-lucide="download"></i></button>
+            ${lang === 'html' ? `<button class="code-btn" data-preview="${id}" title="Preview"><i data-lucide="play"></i></button>` : ''}
+          </div>
+        </div>
+      `;
+      pre.parentNode.insertBefore(wrapper, pre);
+      wrapper.appendChild(pre);
+    });
+    if (window.lucide) lucide.createIcons();
+  }
+
+  // Delegated clicks for code buttons
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-copy], button[data-download], button[data-preview]');
+    if (!btn) return;
+
+    if (btn.dataset.copy) copyCode(btn.dataset.copy);
+    else if (btn.dataset.download) downloadCode(btn.dataset.download, btn.dataset.lang);
+    else if (btn.dataset.preview) previewCode(btn.dataset.preview);
+  });
+
+  function copyCode(id){
+    const code = state.codeStore[id];
+    if (!code) return;
+    navigator.clipboard.writeText(code).then(() => {
+      flashMsg('Kode disalin');
+    }).catch(() => {
+      const ta = document.createElement('textarea');
+      ta.value = code;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      flashMsg('Kode disalin');
+    });
+  }
+
+  function downloadCode(id, lang){
+    const code = state.codeStore[id];
+    if (!code) return;
+    const ext = { javascript:'js', typescript:'ts', python:'py', html:'html', css:'css', json:'json', jsx:'jsx', tsx:'tsx' }[lang] || 'txt';
+    downloadBlob(new Blob([code], { type: 'text/plain' }), `code.${ext}`);
+  }
+
+  function previewCode(id){
+    const code = state.codeStore[id];
+    if (!code) return;
+    codePreviewFrame.srcdoc = code;
+    codePreviewModal.classList.add('open');
+
+    $('previewDownloadBtn').onclick = () => {
+      downloadBlob(new Blob([code], { type: 'text/html' }), 'preview.html');
+    };
+    $('previewCloseBtn').onclick = () => {
+      codePreviewModal.classList.remove('open');
+      codePreviewFrame.srcdoc = '';
+    };
+  }
+
+  /* ============================================================
+     VIDEO RENDER (client-side)
+     ============================================================ */
+  async function renderVideoScript(script){
+    const canvas = document.createElement('canvas');
+    canvas.width = 1280;
+    canvas.height = 720;
+    const ctx = canvas.getContext('2d');
+
+    const stream = canvas.captureStream(30);
+    const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+      ? 'video/webm;codecs=vp9'
+      : 'video/webm';
+    const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 3000000 });
+    const chunks = [];
+    recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+
+    recorder.start();
+
+    const scenes = Array.isArray(script.scenes) ? script.scenes : [];
+    for (let i = 0; i < scenes.length; i++){
+      const scene = scenes[i];
+      const duration = (Math.max(0.5, Number(scene.duration) || 3)) * 1000;
+      const startTime = performance.now();
+
+      while (performance.now() - startTime < duration){
+        const progress = (performance.now() - startTime) / duration;
+        drawScene(ctx, scene, progress, canvas.width, canvas.height);
+        await new Promise(r => requestAnimationFrame(r));
+      }
+    }
+
+    await new Promise(r => setTimeout(r, 300));
+    recorder.stop();
+    await new Promise(r => recorder.onstop = r);
+
+    return new Blob(chunks, { type: 'video/webm' });
+  }
+
+  function drawScene(ctx, scene, progress, w, h){
+    const fadeIn = Math.min(1, progress * 5);
+    const fadeOut = Math.min(1, (1 - progress) * 5);
+    const opacity = Math.min(fadeIn, fadeOut);
+
+    ctx.fillStyle = scene.bg || '#0a0a0a';
+    ctx.fillRect(0, 0, w, h);
+
+    // subtle gradient overlay
+    const grad = ctx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, 'rgba(255,255,255,0.05)');
+    grad.addColorStop(1, 'rgba(0,0,0,0.05)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.save();
+    ctx.globalAlpha = opacity;
+    ctx.fillStyle = scene.fg || '#ffffff';
+    ctx.font = 'bold 56px Inter, system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    const words = String(scene.text || '').split(' ');
+    const lines = [];
+    let cur = '';
+    for (const word of words){
+      const test = cur ? cur + ' ' + word : word;
+      if (ctx.measureText(test).width > w - 160){ lines.push(cur); cur = word; }
+      else cur = test;
+    }
+    if (cur) lines.push(cur);
+
+    const lineHeight = 72;
+    const startY = h / 2 - (lines.length - 1) * lineHeight / 2;
+    lines.forEach((line, i) => ctx.fillText(line, w / 2, startY + i * lineHeight));
+    ctx.restore();
+  }
+
+  async function processVideoBlocks(container){
+    const blocks = container.querySelectorAll('code.language-video_script');
+    for (const block of blocks){
+      let script;
+      try { script = JSON.parse(block.textContent); }
+      catch(e){ continue; }
+
+      const pre = block.closest('pre');
+      const wrapper = pre?.parentElement;
+      if (!wrapper) continue;
+
+      const containerEl = document.createElement('div');
+      containerEl.className = 'video-container';
+      containerEl.innerHTML = `<div class="video-progress">Membuat video <span>0%</span></div>`;
+      wrapper.replaceWith(containerEl);
+
+      try {
+        const blob = await renderVideoScript(script);
+        const url = URL.createObjectURL(blob);
+        const filename = (script.title || 'video').replace(/[^\w\-]+/g, '_').slice(0, 40) + '.webm';
+
+        containerEl.innerHTML = `
+          <video src="${url}" controls playsinline style="width:100%;display:block;background:#000;aspect-ratio:16/9"></video>
+          <div class="video-actions">
+            <a href="${url}" download="${filename}" class="btn-sm">
+              <i data-lucide="download"></i> Download video
+            </a>
+            <span style="font-size:12px;color:var(--muted);align-self:center">${filename}</span>
+          </div>
+        `;
+        if (window.lucide) lucide.createIcons();
+      } catch (err){
+        containerEl.innerHTML = `<div class="video-progress" style="color:var(--danger)">Gagal membuat video: ${escapeHtml(err.message)}</div>`;
+      }
+    }
+  }
+
+  /* ============================================================
+     CHAT RENDERING
+     ============================================================ */
+  function renderChat(){
+    chat.innerHTML = '';
+    const convo = getCurrent();
+    if (!convo) return;
+
+    if (convo.messages.length === 0){
+      chat.appendChild(buildEmptyState());
+      if (window.lucide) lucide.createIcons();
+      return;
+    }
+
+    convo.messages.forEach(m => chat.appendChild(buildMessageEl(m)));
+    scrollBottom();
+    // process any video blocks from past messages
+    processVideoBlocks(chat);
+  }
+
+  function buildEmptyState(){
+    const div = document.createElement('div');
+    div.className = 'empty';
+    div.innerHTML = `
+      <img src="/rai.png" alt="R Ai" class="empty-logo" onerror="this.style.display='none'">
+      <h2>Apa yang bisa R Ai bantu?</h2>
+      <div class="suggestions">
+        ${[
+          { icon:'sparkles', title:'Ide produktif', desc:'Kasih tips harian', q:'Kasih aku ide produktif hari ini' },
+          { icon:'pen-line', title:'Buat caption', desc:'Caption media sosial', q:'Bantu aku buat caption media sosial' },
+          { icon:'image', title:'Buat gambar', desc:'Generate gambar', q:'Buat gambar kucing lucu', mode:'image' },
+          { icon:'video', title:'Buat video', desc:'Script → render', q:'Buat video tentang matahari terbenam', mode:'video' },
+        ].map(s => `
+          <button class="suggestion" data-q="${escapeHtml(s.q)}" data-mode="${s.mode||''}">
+            <div class="suggestion-icon"><i data-lucide="${s.icon}"></i></div>
+            <div class="suggestion-text">
+              <strong>${s.title}</strong>
+              <span>${s.desc}</span>
+            </div>
+          </button>
+        `).join('')}
+      </div>
+    `;
+    div.querySelectorAll('.suggestion').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.mode) setMode(btn.dataset.mode, true);
+        sendMessage(btn.dataset.q);
+      });
+    });
+    return div;
+  }
+
+  function buildMessageEl(msg){
+    const el = document.createElement('div');
+    el.className = 'msg ' + msg.role;
+
+    if (msg.role === 'bot'){
+      const av = document.createElement('div');
+      av.className = 'msg-avatar';
+      av.innerHTML = `<img src="/rai.png" alt="" onerror="this.style.display='none'">`;
+      el.appendChild(av);
+    }
+
+    const content = document.createElement('div');
+    content.className = 'msg-content';
+
+    if (msg.role === 'user'){
+      content.textContent = msg.text;
+      if (msg.attachments && msg.attachments.length){
+        msg.attachments.forEach(a => {
+          if (a.type === 'image'){
+            const img = document.createElement('img');
+            img.src = a.preview;
+            img.className = 'generated-image';
+            img.style.maxWidth = '200px';
+            img.style.maxHeight = '200px';
+            img.onclick = () => openImageModal(a.preview);
+            content.insertBefore(img, content.firstChild);
+          }
+        });
+      }
+    } else {
+      // Check for thinking blocks
+      let html = renderMarkdown(msg.text || '');
+      content.innerHTML = html;
+      enhanceCodeBlocks(content);
+    }
+
+    el.appendChild(content);
+    return el;
+  }
+
+  function appendMessage(role, text, attachments){
+    const convo = getCurrent();
+    if (!convo) return;
+    const empty = chat.querySelector('.empty');
+    if (empty) empty.remove();
+
+    const msg = { role, text, attachments: attachments || null, time: Date.now() };
+    convo.messages.push(msg);
+    chat.appendChild(buildMessageEl(msg));
+    scrollBottom();
+
+    if (role === 'user' && convo.messages.filter(m => m.role === 'user').length === 1){
+      convo.title = text.length > 36 ? text.slice(0, 36) + '…' : text;
+      renderHistory();
+    }
+
+    if (role === 'bot'){
+      processVideoBlocks(chat);
+    }
+  }
+
+  function scrollBottom(){
+    requestAnimationFrame(() => {
+      stage.scrollTo({ top: stage.scrollHeight, behavior: 'smooth' });
+    });
+  }
+
+  /* ============================================================
+     TYPING
+     ============================================================ */
+  let typingEl = null;
+
+  function showTyping(){
+    if (typingEl) typingEl.remove();
+    typingEl = document.createElement('div');
+    typingEl.className = 'msg bot';
+    typingEl.innerHTML = `
+      <div class="msg-avatar"><img src="/rai.png" alt="" onerror="this.style.display='none'"></div>
+      <div class="msg-content">
+        <div class="typing-dots"><span></span><span></span><span></span></div>
+      </div>
+    `;
+    chat.appendChild(typingEl);
+    scrollBottom();
+  }
+
+  function hideTyping(){
+    if (typingEl?.parentNode) typingEl.remove();
+    typingEl = null;
+  }
+
+  /* ============================================================
+     MODES
+     ============================================================ */
+  function setMode(mode, active){
+    if (mode === 'image' || mode === 'video'){
+      // Mutually exclusive
+      ['image', 'video'].forEach(m => { if (m !== mode) state.modes.delete(m); });
+    }
+    if (active) state.modes.add(mode);
+    else state.modes.delete(mode);
+    renderModes();
+  }
+
+  function toggleMode(mode){
+    setMode(mode, !state.modes.has(mode));
+  }
+
+  function renderModes(){
+    modeBar.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.classList.toggle('active', state.modes.has(btn.dataset.mode));
+    });
+  }
+
+  modeBar.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => toggleMode(btn.dataset.mode));
+  });
+
+  /* ============================================================
+     ATTACHMENTS
+     ============================================================ */
+  async function handleFiles(files){
+    for (const file of files){
+      if (!file.type.startsWith('image/') && !file.type.startsWith('video/')) continue;
+      if (file.size > 20 * 1024 * 1024) { flashMsg('File terlalu besar (max 20MB)'); continue; }
+
+      try {
+        let preview;
+        if (file.type.startsWith('image/')){
+          const dataUrl = await fileToDataUrl(file);
+          preview = await compressImage(dataUrl, 1024);
+        } else {
+          const dataUrl = await fileToDataUrl(file);
+          preview = await extractVideoFrame(dataUrl);
+        }
+        state.attachments.push({
+          id: uid(),
+          type: file.type.startsWith('video/') ? 'video' : 'image',
+          name: file.name,
+          preview,
+        });
+      } catch(e){
+        console.warn('Upload failed:', e);
+      }
+    }
+    renderAttachments();
+  }
+
+  function renderAttachments(){
+    attachmentsEl.innerHTML = '';
+    state.attachments.forEach(att => {
+      const div = document.createElement('div');
+      div.className = 'attachment';
+      div.innerHTML = `
+        <img src="${att.preview}" alt="${escapeHtml(att.name)}">
+        <button type="button" class="remove" data-id="${att.id}"><i data-lucide="x"></i></button>
+      `;
+      div.querySelector('.remove').addEventListener('click', () => {
+        state.attachments = state.attachments.filter(a => a.id !== att.id);
+        renderAttachments();
+      });
+      attachmentsEl.appendChild(div);
+    });
+    if (window.lucide) lucide.createIcons();
+    updateSendState();
+  }
+
+  function fileToDataUrl(file){
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(r.result);
+      r.onerror = reject;
+      r.readAsDataURL(file);
+    });
+  }
+
+  function compressImage(dataUrl, maxSize){
+    return new Promise(resolve => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        let { width, height } = img;
+        if (width > maxSize || height > maxSize){
+          const ratio = Math.min(maxSize / width, maxSize / height);
+          width = Math.round(width * ratio);
+          height = Math.round(height * ratio);
+        }
+        canvas.width = width;
+        canvas.height = height;
+        canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL('image/jpeg', 0.85));
+      };
+      img.onerror = () => resolve(dataUrl);
+      img.src = dataUrl;
+    });
+  }
+
+  async function extractVideoFrame(dataUrl){
+    return new Promise((resolve, reject) => {
+      const video = document.createElement('video');
+      video.src = dataUrl;
+      video.muted = true;
+      video.crossOrigin = 'anonymous';
+      video.onloadeddata = () => {
+        video.currentTime = 0.5;
+      };
+      video.onseeked = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        canvas.getContext('2d').drawImage(video, 0, 0);
+        resolve(canvas.toDataURL('image/jpeg', 0.85));
+      };
+      video.onerror = reject;
+    });
+  }
+
+  /* ============================================================
+     SEND MESSAGE
+     ============================================================ */
+  function updateSendState(){
+    sendBtn.disabled = state.busy || (!input.value.trim() && state.attachments.length === 0);
+  }
+
+  async function sendMessage(rawText){
+    const text = (rawText || input.value).trim();
+    if ((!text && state.attachments.length === 0) || state.busy) return;
+
+    state.busy = true;
+    updateSendState();
+    closeSidebarOnMobile();
+
+    const capturedId = state.currentId;
+    const convo = getCurrent();
+    const mode = state.modes.has('image') ? 'image'
+               : state.modes.has('video') ? 'video'
+               : state.modes.has('search') ? 'search'
+               : state.modes.has('think') ? 'think'
+               : 'normal';
+
+    const attachments = state.attachments.slice();
+    const sentText = text;
+
+    appendMessage('user', sentText || '(lampiran)', attachments);
+
+    input.value = '';
+    input.style.height = 'auto';
+    state.attachments = [];
+    renderAttachments();
+
+    // Image mode
+    if (mode === 'image'){
+      showTyping();
+      try {
+        const prompt = sentText || 'gambar abstrak aesthetic';
+        const res = await api('/api/image', {
+          method: 'POST',
+          body: JSON.stringify({ prompt })
+        });
+        const data = await res.json();
+        hideTyping();
+        if (data.url){
+          appendMessage('bot', `Berikut gambar dari prompt: **${prompt}**\n\n![gambar](${data.url})`);
+          // make image clickable
+          setTimeout(() => {
+            chat.querySelectorAll('.msg.bot img').forEach(img => {
+              img.classList.add('generated-image');
+              img.onclick = () => openImageModal(img.src);
+            });
+          }, 50);
+        } else {
+          appendMessage('bot', 'Maaf, gambar gagal dibuat.');
+        }
+      } catch(e){
+        hideTyping();
+        appendMessage('bot', 'Terjadi kesalahan saat membuat gambar.');
+      }
+      state.busy = false;
+      updateSendState();
+      return;
+    }
+
+    // Normal / think / search / video
+    showTyping();
+
+    try {
+      const history = convo.messages
+        .filter(m => m.role === 'user' || m.role === 'bot')
+        .slice(-12, -1)
+        .map(m => ({ role: m.role === 'bot' ? 'assistant' : 'user', content: m.text || '' }));
+
+      const res = await api('/api/chat', {
+        method: 'POST',
+        body: JSON.stringify({
+          message: sentText,
+          history,
+          mode,
+          attachments: attachments.map(a => ({
+            type: a.type === 'video' ? 'image' : 'image', // send frame only
+            dataUrl: a.preview
+          }))
+        })
+      });
+
+      const data = await res.json();
+      hideTyping();
+
+      if (currentExists(capturedId)){
+        appendMessage('bot', data.reply || 'Maaf, tidak ada balasan.');
+      }
+    } catch(e){
+      hideTyping();
+      if (currentExists(capturedId)){
+        appendMessage('bot', 'Maaf, terjadi kesalahan: ' + (e.message || 'unknown'));
+      }
+    }
+
+    state.busy = false;
+    updateSendState();
+    if (currentExists(capturedId)) input.focus();
+  }
+
+  function currentExists(id){
+    return state.conversations.some(c => c.id === id);
+  }
+
+  /* ============================================================
+     ZIP DOWNLOAD
+     ============================================================ */
+  async function downloadZip(){
+    const convo = getCurrent();
+    if (!convo || convo.messages.length === 0){
+      flashMsg('Belum ada percakapan');
+      return;
+    }
+
+    const zip = new JSZip();
+    const folderName = sanitize(convo.title) || 'chat';
+    const folder = zip.folder(folderName);
+
+    let md = `# ${convo.title}\n\n`;
+    md += `Dibuat: ${new Date().toLocaleString('id-ID')}\n\n---\n\n`;
+
+    let codeCount = 0;
+    for (const msg of convo.messages){
+      md += `## ${msg.role === 'user' ? '👤 Kamu' : '🤖 R Ai'}\n\n${msg.text || ''}\n\n---\n\n`;
+
+      const codeRegex = /```(\w*)\n([\s\S]*?)```/g;
+      let match;
+      while ((match = codeRegex.exec(msg.text || '')) !== null){
+        const lang = (match[1] || 'txt').toLowerCase();
+        const code = match[2];
+        const ext = { javascript:'js', typescript:'ts', python:'py', html:'html', css:'css', json:'json' }[lang] || 'txt';
+        codeCount++;
+        folder.file(`code-${codeCount}.${ext}`, code);
+      }
+    }
+
+    folder.file('conversation.md', md);
+    folder.file('readme.txt', 'Export dari R Ai\n\nSemua pesan dan kode dari percakapan ini.');
+
+    const blob = await zip.generateAsync({ type: 'blob' });
+    downloadBlob(blob, `${folderName}.zip`);
+    flashMsg('ZIP berhasil dibuat');
+  }
+
+  function sanitize(s){
+    return (s || '').replace(/[^\w\-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40) || 'chat';
+  }
+
+  function downloadBlob(blob, filename){
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function flashMsg(text){
+    const el = document.createElement('div');
+    el.textContent = text;
+    el.style.cssText = 'position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#0a0a0a;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;font-weight:600;z-index:9999;pointer-events:none;animation:rise .2s ease';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 2000);
+  }
+
+  /* ============================================================
+     IMAGE MODAL
+     ============================================================ */
+  function openImageModal(src){
+    imageModalContent.src = src;
+    imageModal.classList.add('open');
+    $('imageCloseBtn').onclick = () => {
+      imageModal.classList.remove('open');
+      imageModalContent.src = '';
+    };
+  }
+  imageModal.addEventListener('click', e => {
+    if (e.target === imageModal){
+      imageModal.classList.remove('open');
+      imageModalContent.src = '';
+    }
+  });
+
+  /* ============================================================
+     SIDEBAR
+     ============================================================ */
+  const isMobile = () => window.matchMedia('(max-width: 768px)').matches;
+
+  function openSidebar(){
+    if (isMobile()){ sidebar.classList.add('open'); backdrop.classList.add('open'); }
+    else sidebar.classList.remove('hidden');
+  }
+  function closeSidebar(){
+    if (isMobile()){ sidebar.classList.remove('open'); backdrop.classList.remove('open'); }
+    else sidebar.classList.add('hidden');
+  }
+  function toggleSidebar(){
+    if (isMobile()) sidebar.classList.contains('open') ? closeSidebar() : openSidebar();
+    else sidebar.classList.contains('hidden') ? openSidebar() : closeSidebar();
+  }
+  function closeSidebarOnMobile(){
+    if (isMobile()){ sidebar.classList.remove('open'); backdrop.classList.remove('open'); }
+  }
+
+  /* ============================================================
+     EVENTS
+     ============================================================ */
+  $('menuBtn').addEventListener('click', toggleSidebar);
+  $('sidebarClose').addEventListener('click', closeSidebar);
+  backdrop.addEventListener('click', closeSidebarOnMobile);
+  $('newChatBtn').addEventListener('click', newChat);
+  $('newChatTopBtn').addEventListener('click', newChat);
+  $('downloadZipBtn').addEventListener('click', downloadZip);
+  $('logoutBtn').addEventListener('click', logout);
+  $('attachBtn').addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', e => {
+    if (e.target.files?.length) handleFiles(Array.from(e.target.files));
+    fileInput.value = '';
+  });
+
+  composerForm.addEventListener('submit', e => {
+    e.preventDefault();
+    sendMessage();
+  });
+
+  input.addEventListener('input', () => {
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 200) + 'px';
+    updateSendState();
+  });
+
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing){
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape'){
+      if (isMobile()) closeSidebarOnMobile();
+      if (codePreviewModal.classList.contains('open')){
+        codePreviewModal.classList.remove('open');
+        codePreviewFrame.srcdoc = '';
+      }
+      if (imageModal.classList.contains('open')){
+        imageModal.classList.remove('open');
+        imageModalContent.src = '';
+      }
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    if (!isMobile()){
+      sidebar.classList.remove('open');
+      backdrop.classList.remove('open');
+    }
+  });
+
+  /* ============================================================
+     INIT
+     ============================================================ */
+  if (window.lucide) lucide.createIcons();
+
+  if (state.token && state.user){
+    showApp();
+  } else {
+    authScreen.style.display = 'flex';
+  }
+})();
+</script>
+</body>
+</html>
