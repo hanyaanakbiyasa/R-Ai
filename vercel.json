@@ -1,7 +1,8 @@
 {
   "functions": {
     "api/chat.js": {
-      "runtime": "@vercel/node@3"
+      "maxDuration": 60,
+      "includeFiles": "rules.txt"
     }
   }
 }
